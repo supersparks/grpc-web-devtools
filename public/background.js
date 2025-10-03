@@ -43,9 +43,15 @@ chrome.runtime.onConnect.addListener((port) => {
   // Listen to messages sent from the panel script.
   port.onMessage.addListener(extensionListener);
 
+  function sendPing() {
+    port.postMessage({status: 'ping'});
+  }
+  const pingInterval = setInterval(sendPing, 10000);
+
   // Remove panel connection on disconnect.
   port.onDisconnect.addListener(function (port) {
     port.onMessage.removeListener(extensionListener);
+    clearInterval(pingInterval);
 
     var tabs = Object.keys(connections);
     for (var i = 0, len = tabs.length; i < len; i++) {
